@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💎 에니어그램 교사 페르소나 카드</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:white}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+button{cursor:pointer;border:none;outline:none}
+input{outline:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes reveal{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1)}}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-2px,1px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,2px)}80%{transform:translate(1px,-2px)}100%{transform:translate(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ── WELCOME ── */
+#s-welcome{align-items:center;justify-content:center;padding:24px}
+.welcome-icon{font-size:70px;animation:float 3s ease-in-out infinite;margin-bottom:8px;text-align:center}
+.welcome-title{font-size:26px;font-weight:900;background:linear-gradient(90deg,#ffd700,#ff9500,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.2;margin-bottom:6px}
+.welcome-sub{color:rgba(255,255,255,.6);font-size:13px;text-align:center;margin-bottom:36px;line-height:1.7}
+.welcome-box{background:rgba(255,255,255,.07);border-radius:20px;padding:28px;border:1px solid rgba(255,215,0,.25);backdrop-filter:blur(10px);width:100%;max-width:380px}
+.welcome-box p{color:rgba(255,255,255,.75);font-size:13px;margin-bottom:14px}
+.name-input{width:100%;padding:13px 16px;border-radius:12px;border:2px solid rgba(255,215,0,.4);background:rgba(255,255,255,.08);color:white;font-size:18px;text-align:center}
+.start-btn{margin-top:14px;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;transition:all .3s}
+.steps-hint{margin-top:20px;display:flex;justify-content:center;gap:16px;color:rgba(255,255,255,.35);font-size:12px}
+
+/* ── STICKY HEADER ── */
+.sticky-header{padding:14px 16px;position:sticky;top:0;z-index:10}
+.sticky-header .step-label{font-size:11px;opacity:.7;margin-bottom:2px}
+.sticky-header h2{font-size:20px;font-weight:bold;margin:0 0 2px}
+.sticky-header p{font-size:12px;opacity:.8;margin:0}
+
+/* ── VALUES ── */
+#s-values .sticky-header{background:linear-gradient(90deg,#667eea,#764ba2)}
+.sel-indicators{display:flex;gap:6px}
+.sel-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;transition:all .3s;flex-shrink:0}
+.values-body{padding:16px;flex:1;overflow-y:auto}
+.type-group{margin-bottom:20px;background:white;border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.type-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.type-icon{font-size:22px}
+.type-name{font-size:14px;font-weight:700}
+.type-center{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:7px}
+.val-btn{padding:10px 5px;border-radius:10px;background:white;text-align:center;transition:all .15s}
+.val-btn .v-emoji{font-size:20px;margin-bottom:3px}
+.val-btn .v-label{font-size:11px;font-weight:500;line-height:1.2}
+.bottom-bar{padding:14px 16px;background:white;border-top:1px solid #eee;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.next-btn{width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;transition:all .3s}
+
+/* ── SHADOW ── */
+#s-shadow{background:linear-gradient(135deg,#1a0505,#2d0a0a,#1a0515)}
+#s-shadow .sticky-header{background:rgba(180,0,0,.35);border-bottom:1px solid rgba(255,50,50,.25)}
+#s-shadow h2{color:#ff6b6b;animation:glitch 4s infinite}
+.shadows-body{padding:14px;flex:1;overflow-y:auto}
+.shadows-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.shadow-btn{padding:16px 10px;border-radius:14px;text-align:center;transition:all .2s;background:rgba(255,255,255,.04)}
+.shadow-btn .s-emoji{font-size:30px;margin-bottom:7px}
+.shadow-btn .s-label{font-size:12px;font-weight:700}
+#s-shadow .bottom-bar{background:rgba(10,0,0,.85);border-top:1px solid rgba(255,50,50,.2)}
+.reframe-hint{margin-bottom:10px;padding:10px 14px;background:rgba(255,50,50,.1);border-radius:10px;font-size:12px;line-height:1.6;border:1px solid rgba(255,50,50,.2);display:none}
+
+/* ── METAPHOR ── */
+#s-metaphor .sticky-header{background:rgba(255,215,0,.1);border-bottom:1px solid rgba(255,215,0,.2)}
+#s-metaphor h2{color:#ffd700}
+.metaphors-body{padding:16px;flex:1;overflow-y:auto}
+.metaphors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.meta-btn{padding:16px 12px;border-radius:14px;text-align:center;transition:all .2s;background:rgba(255,255,255,.04)}
+.meta-btn .m-emoji{font-size:32px;margin-bottom:7px}
+.meta-btn .m-value{font-size:14px;font-weight:800;margin-bottom:4px}
+.meta-btn .m-desc{font-size:10px;color:rgba(255,255,255,.45);line-height:1.4}
+#s-metaphor .bottom-bar{background:rgba(0,0,0,.5);border-top:1px solid rgba(255,215,0,.15)}
+.meta-hint{margin-bottom:10px;padding:10px 14px;background:rgba(255,215,0,.08);border-radius:10px;font-size:12px;border:1px solid rgba(255,215,0,.2);display:none}
+
+/* ── LOADING ── */
+#s-loading{align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px}
+.loading-icon{font-size:64px;animation:spin 1.5s linear infinite}
+.loading-title{font-size:20px;font-weight:bold;margin-bottom:8px}
+.loading-sub{color:rgba(255,255,255,.55);font-size:14px;animation:shimmer 2s ease-in-out infinite}
+.loading-chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.loading-chip{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 14px;font-size:14px;border:1px solid rgba(255,215,0,.2)}
+
+/* ── CARD ── */
+#s-card{align-items:center;padding:20px 16px;overflow-y:auto}
+.card-header-text{text-align:center;margin-bottom:20px}
+.card-header-text h2{font-size:18px;font-weight:bold;background:linear-gradient(90deg,#ffd700,#ff9500);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card-header-text p{color:rgba(255,255,255,.5);font-size:11px;margin-top:4px}
+.card-wrap{width:320px;height:448px;border-radius:18px;border:4px solid #ffd700;box-shadow:0 0 40px rgba(255,215,0,.35),0 30px 80px rgba(0,0,0,.6);position:relative;overflow:hidden;cursor:pointer;animation:reveal .7s ease forwards;flex-shrink:0;transition:transform .06s}
+.holo-overlay{position:absolute;inset:0;pointer-events:none;z-index:20;border-radius:14px;mix-blend-mode:screen;transition:background .05s}
+.card-inner{background:linear-gradient(160deg,#0d1117,#111827,#0a0f1c);border-radius:14px;overflow:hidden;height:100%;display:flex;flex-direction:column}
+.card-head{padding:8px 14px;border-bottom:1px solid rgba(255,215,0,.25);flex-shrink:0}
+.card-head-row{display:flex;justify-content:space-between;align-items:flex-start}
+.card-center-label{font-size:9px;font-weight:700;margin-bottom:1px}
+.card-title{font-size:13px;font-weight:900;color:#ffd700;line-height:1.2;text-shadow:0 0 12px rgba(255,215,0,.5)}
+.card-name{font-size:11px;color:rgba(255,255,255,.8)}
+.card-hp{font-size:17px;font-weight:900;color:#ff6b6b;text-shadow:0 0 10px rgba(255,50,50,.5);text-align:right}
+.card-hp-label{font-size:8px;color:rgba(255,255,255,.4);font-weight:600;letter-spacing:1;text-align:right}
+.card-art{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;flex-shrink:0}
+.card-art-bg{position:absolute;inset:0}
+.card-art-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.5) 100%)}
+.card-art img,.card-art-emoji{position:relative;z-index:1}
+.card-art img{width:100%;height:100%;object-fit:cover;filter:drop-shadow(0 0 14px rgba(255,215,0,.4))}
+.card-art-emoji{font-size:52px;filter:drop-shadow(0 0 20px rgba(255,215,0,.6));position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1}
+.card-art-type{position:absolute;bottom:5px;right:10px;font-size:8px;color:rgba(255,255,255,.35);z-index:2}
+.spark{position:absolute;font-size:10px;z-index:2}
+.spark1{top:8%;left:6%;animation:sparkle 2s .3s ease-in-out infinite}
+.spark2{top:20%;right:5%;animation:sparkle 2s .9s ease-in-out infinite}
+.spark3{top:55%;left:4%;animation:sparkle 2s 1.4s ease-in-out infinite}
+.card-passive{margin:5px 8px;padding:5px 9px;background:rgba(100,200,255,.08);border-radius:7px;border:1px solid rgba(100,200,255,.25);flex-shrink:0}
+.card-passive-label{font-size:8px;color:#7ec8e3;font-weight:700;margin-bottom:1px;letter-spacing:.5px}
+.card-passive-val{font-size:10px;color:rgba(255,255,255,.9)}
+.card-skills{padding:0 8px;flex-shrink:0}
+.skill-row{margin-bottom:4px;padding:5px 8px;border-radius:6px;border-left:3px solid}
+.skill-name{font-size:11px;font-weight:700}
+.skill-val{font-size:8px;color:rgba(255,255,255,.4)}
+.skill-desc{font-size:9px;color:rgba(255,255,255,.6)}
+.card-ult{margin:5px 8px 6px;padding:7px 9px;background:rgba(255,215,0,.1);border-radius:7px;border:1px solid rgba(255,215,0,.35);flex:1;min-height:0}
+.card-ult-label{font-size:8px;color:#ffd700;font-weight:700;margin-bottom:3px;letter-spacing:.5px}
+.card-ult-text{font-size:9px;color:rgba(255,255,255,.85);line-height:1.6;font-style:italic}
+.card-footer{padding:4px 12px;border-top:1px solid rgba(255,215,0,.15);display:flex;justify-content:space-between;flex-shrink:0}
+.card-footer span{font-size:7px;color:rgba(255,255,255,.2);letter-spacing:.5px}
+.card-btns{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dl-btn{padding:12px 22px;background:linear-gradient(90deg,#ffd700,#ff9500);color:#1a1a2e;border-radius:12px;font-size:14px;font-weight:bold;box-shadow:0 4px 20px rgba(255,215,0,.35)}
+.upload-btn{padding:12px 22px;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.2);color:white;background:rgba(255,255,255,.08);transition:all .2s}
+.reset-btn{padding:12px 22px;background:rgba(255,255,255,.08);color:white;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.2)}
+
+/* ── MODAL ── */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:#1a1a2e;border-radius:16px;padding:20px;max-width:460px;width:100%;text-align:center}
+.modal-title{color:#ffd700;font-weight:bold;font-size:15px;margin-bottom:6px}
+.modal-sub{color:rgba(255,255,255,.55);font-size:12px;margin-bottom:14px;line-height:1.6}
+.modal-img{width:100%;border-radius:10px;border:2px solid rgba(255,215,0,.4)}
+.modal-close{margin-top:14px;padding:10px 24px;background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:13px}
+.err-msg{padding:10px;background:rgba(255,0,0,.15);border-radius:10px;color:#ff8888;font-size:12px;text-align:center;margin-bottom:10px;display:none}
+</style>
+</head>
+<body>
+
+<!-- ① WELCOME -->
+<div id="s-welcome" class="screen active">
+  <div class="welcome-icon">💎</div>
+  <h1 class="welcome-title">에니어그램<br>교사 페르소나 카드</h1>
+  <p class="welcome-sub">나의 교육 철학을 한 장의<br>✨ 홀로그램 트레이딩 카드 ✨로!</p>
+  <div class="welcome-box">
+    <p>✏️ 선생님 이름을 입력하세요</p>
+    <input id="name-input" class="name-input" placeholder="예: 홍길동" maxlength="10">
+    <button id="start-btn" class="start-btn" style="background:rgba(255,255,255,.12);color:rgba(255,255,255,.3);">이름을 입력하세요</button>
+  </div>
+  <div class="steps-hint">
+    <span>1️⃣ 핵심가치 선택</span><span>→</span><span>2️⃣ 그림자 찾기</span><span>→</span><span>3️⃣ 은유 선택</span><span>→</span><span>4️⃣ 카드 발급</span>
+  </div>
+</div>
+
+<!-- ② VALUES -->
+<div id="s-values" class="screen">
+  <div class="sticky-header">
+    <div class="step-label">1단계 / 4단계 · <span id="v-name"></span> 선생님</div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h2>✨ 핵심 가치 3개 선택</h2>
+        <p>나의 교육 철학을 담은 가치를 골라주세요</p>
+      </div>
+      <div class="sel-indicators" id="sel-indicators"></div>
+    </div>
+  </div>
+  <div class="values-body" id="values-body"></div>
+  <div class="bottom-bar">
+    <button id="values-next" class="next-btn" disabled style="background:#e5e7eb;color:#9ca3af">3개 더 선택해주세요</button>
+  </div>
+</div>
+
+<!-- ③ SHADOW -->
+<div id="s-shadow" class="screen">
+  <div class="sticky-header">
+    <div class="step-label" style="color:rgba(255,100,100,.7)">2단계 / 4단계</div>
+    <h2>🌑 나의 그림자 찾기</h2>
+    <p style="color:rgba(255,180,180,.75)">교실에서 <strong>절대 견딜 수 없는 것</strong> 딱 1개만 선택하세요</p>
+  </div>
+  <div class="shadows-body">
+    <div class="shadows-grid" id="shadows-grid"></div>
+  </div>
+  <div class="bottom-bar">
+    <div class="reframe-hint" id="reframe-hint"></div>
+    <button id="shadow-next" class="next-btn" disabled style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.25)">그림자를 선택하세요</button>
+  </div>
+</div>
+
+<!-- ④ METAPHOR -->
+<div id="s-metaphor" class="screen">
+  <div class="sticky-header">
+    <div class="step-label" style="color:rgba(255,215,0,.6)">3단계 / 4단계</div>
+    <h2>✨ 나를 표현하는 은유</h2>
+    <p style="color:rgba(255,255,255,.55)">"나는 <strong style="color:#ffd700">[은유]</strong> 같은 교사다" — 딱 하나만 골라주세요</p>
+  </div>
+  <div class="metaphors-body">
+    <div class="metaphors-grid" id="metaphors-grid"></div>
+  </div>
+  <div class="bottom-bar">
+    <div class="meta-hint" id="meta-hint"></div>
+    <div class="err-msg" id="err-msg"></div>
+    <button id="meta-next" class="next-btn" disabled style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.25)">은유를 선택해주세요</button>
+  </div>
+</div>
+
+<!-- ⑤ LOADING -->
+<div id="s-loading" class="screen">
+  <div class="loading-icon">💎</div>
+  <div>
+    <div class="loading-title">카드를 생성하고 있어요</div>
+    <div class="loading-sub" id="loading-sub">AI가 교육 철학을 분석 중...</div>
+  </div>
+  <div class="loading-chips" id="loading-chips"></div>
+</div>
+
+<!-- ⑥ CARD -->
+<div id="s-card" class="screen">
+  <div class="card-header-text">
+    <h2 id="card-header-name"></h2>
+    <p>마우스를 카드 위에서 움직여보세요 ✨</p>
+  </div>
+  <div class="card-wrap" id="card-wrap">
+    <div class="holo-overlay" id="holo-overlay"></div>
+    <div class="card-inner" id="card-inner"></div>
+  </div>
+  <div class="card-btns">
+    <button class="dl-btn" onclick="downloadCard()">📥 PNG 저장하기</button>
+    <button class="upload-btn" id="upload-btn" onclick="document.getElementById('char-file').click()">🖼️ 캐릭터 이미지 업로드</button>
+    <button class="reset-btn" onclick="resetApp()">🔄 다시 만들기</button>
+  </div>
+  <input type="file" id="char-file" accept="image/*" style="display:none">
+  <canvas id="dl-canvas" style="display:none"></canvas>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="dl-modal">
+  <div class="modal-box">
+    <div class="modal-title">📥 이미지를 저장하세요</div>
+    <div class="modal-sub">PC: 이미지 우클릭 → 이미지 저장<br>모바일: 이미지 꾹 누르기 → 저장</div>
+    <img id="modal-img" class="modal-img" src="" alt="카드">
+    <br><button class="modal-close" onclick="document.getElementById('dl-modal').classList.remove('open')">닫기</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const TC={1:"#c0392b",2:"#16a085",3:"#d68910",4:"#8e44ad",5:"#1a5276",6:"#616a6b",7:"#1e8449",8:"#ca6f1e",9:"#117a65"};
+const ANIMALS={1:{e:"🦅"},2:{e:"🐬"},3:{e:"🦁"},4:{e:"🦋"},5:{e:"🦉"},6:{e:"🐺"},7:{e:"🐉"},8:{e:"🐯"},9:{e:"🦚"}};
+const CENTER={head:{l:"머리형",e:"🧠",col:"#5dade2"},heart:{l:"가슴형",e:"❤️",col:"#e74c3c"},body:{l:"장형",e:"💪",col:"#2ecc71"}};
+
+const VALUES=[
+  {id:"1a",t:1,n:"개혁가",v:"원칙",e:"⚖️",c:"body"},{id:"1b",t:1,n:"개혁가",v:"정의",e:"🏛️",c:"body"},
+  {id:"1c",t:1,n:"개혁가",v:"성실",e:"💪",c:"body"},{id:"1d",t:1,n:"개혁가",v:"완벽",e:"✨",c:"body"},
+  {id:"1e",t:1,n:"개혁가",v:"책임",e:"🎯",c:"body"},{id:"1f",t:1,n:"개혁가",v:"도덕",e:"🌟",c:"body"},{id:"1g",t:1,n:"개혁가",v:"규율",e:"📏",c:"body"},
+  {id:"2a",t:2,n:"조력가",v:"배려",e:"🤗",c:"heart"},{id:"2b",t:2,n:"조력가",v:"사랑",e:"❤️",c:"heart"},
+  {id:"2c",t:2,n:"조력가",v:"헌신",e:"🌸",c:"heart"},{id:"2d",t:2,n:"조력가",v:"공감",e:"💞",c:"heart"},
+  {id:"2e",t:2,n:"조력가",v:"친절",e:"🌼",c:"heart"},{id:"2f",t:2,n:"조력가",v:"관계",e:"🤝",c:"heart"},{id:"2g",t:2,n:"조력가",v:"나눔",e:"🎁",c:"heart"},
+  {id:"3a",t:3,n:"성취자",v:"성취",e:"🏆",c:"heart"},{id:"3b",t:3,n:"성취자",v:"성공",e:"🚀",c:"heart"},
+  {id:"3c",t:3,n:"성취자",v:"효율",e:"⚡",c:"heart"},{id:"3d",t:3,n:"성취자",v:"목표",e:"🎯",c:"heart"},
+  {id:"3e",t:3,n:"성취자",v:"열정",e:"🔥",c:"heart"},{id:"3f",t:3,n:"성취자",v:"자신감",e:"💫",c:"heart"},{id:"3g",t:3,n:"성취자",v:"발전",e:"📈",c:"heart"},
+  {id:"4a",t:4,n:"예술가",v:"창의",e:"🎨",c:"heart"},{id:"4b",t:4,n:"예술가",v:"독창성",e:"🦋",c:"heart"},
+  {id:"4c",t:4,n:"예술가",v:"감수성",e:"🌊",c:"heart"},{id:"4d",t:4,n:"예술가",v:"표현",e:"🎭",c:"heart"},
+  {id:"4e",t:4,n:"예술가",v:"개성",e:"🌈",c:"heart"},{id:"4f",t:4,n:"예술가",v:"진정성",e:"💎",c:"heart"},{id:"4g",t:4,n:"예술가",v:"아름다움",e:"🌹",c:"heart"},
+  {id:"5a",t:5,n:"탐구자",v:"지식",e:"📚",c:"head"},{id:"5b",t:5,n:"탐구자",v:"분석",e:"🔬",c:"head"},
+  {id:"5c",t:5,n:"탐구자",v:"통찰",e:"🔭",c:"head"},{id:"5d",t:5,n:"탐구자",v:"독립",e:"🦅",c:"head"},
+  {id:"5e",t:5,n:"탐구자",v:"지혜",e:"🦉",c:"head"},{id:"5f",t:5,n:"탐구자",v:"호기심",e:"🔍",c:"head"},{id:"5g",t:5,n:"탐구자",v:"탐구",e:"🗺️",c:"head"},
+  {id:"6a",t:6,n:"충성가",v:"안전",e:"🛡️",c:"head"},{id:"6b",t:6,n:"충성가",v:"신뢰",e:"🤝",c:"head"},
+  {id:"6c",t:6,n:"충성가",v:"충성",e:"💙",c:"head"},{id:"6d",t:6,n:"충성가",v:"협력",e:"🌐",c:"head"},
+  {id:"6e",t:6,n:"충성가",v:"보호",e:"🏰",c:"head"},{id:"6f",t:6,n:"충성가",v:"연대",e:"🌿",c:"head"},{id:"6g",t:6,n:"충성가",v:"헌신",e:"⭐",c:"head"},
+  {id:"7a",t:7,n:"모험가",v:"자유",e:"🕊️",c:"head"},{id:"7b",t:7,n:"모험가",v:"모험",e:"🐉",c:"head"},
+  {id:"7c",t:7,n:"모험가",v:"즐거움",e:"🎪",c:"head"},{id:"7d",t:7,n:"모험가",v:"낙관",e:"☀️",c:"head"},
+  {id:"7e",t:7,n:"모험가",v:"다양성",e:"🎨",c:"head"},{id:"7f",t:7,n:"모험가",v:"가능성",e:"🌈",c:"head"},{id:"7g",t:7,n:"모험가",v:"열정",e:"✨",c:"head"},
+  {id:"8a",t:8,n:"도전자",v:"용기",e:"🦁",c:"body"},{id:"8b",t:8,n:"도전자",v:"강인함",e:"⚡",c:"body"},
+  {id:"8c",t:8,n:"도전자",v:"주도력",e:"🔥",c:"body"},{id:"8d",t:8,n:"도전자",v:"보호",e:"🛡️",c:"body"},
+  {id:"8e",t:8,n:"도전자",v:"결단",e:"⚔️",c:"body"},{id:"8f",t:8,n:"도전자",v:"힘",e:"💪",c:"body"},{id:"8g",t:8,n:"도전자",v:"독립",e:"🏔️",c:"body"},
+  {id:"9a",t:9,n:"평화주의자",v:"평화",e:"🕊️",c:"body"},{id:"9b",t:9,n:"평화주의자",v:"조화",e:"🌸",c:"body"},
+  {id:"9c",t:9,n:"평화주의자",v:"수용",e:"🌊",c:"body"},{id:"9d",t:9,n:"평화주의자",v:"포용",e:"🤗",c:"body"},
+  {id:"9e",t:9,n:"평화주의자",v:"안정",e:"⚓",c:"body"},{id:"9f",t:9,n:"평화주의자",v:"균형",e:"☯️",c:"body"},{id:"9g",t:9,n:"평화주의자",v:"통합",e:"🌟",c:"body"},
+];
+const SHADOWS=[
+  {id:"s1",s:"무질서",p:"안전한 울타리를 제공하는",e:"🌪️"},
+  {id:"s2",s:"통제와 간섭",p:"자율성을 존중하는",e:"🔗"},
+  {id:"s3",s:"무관심",p:"진심으로 돌보는",e:"👻"},
+  {id:"s4",s:"실패와 좌절",p:"도전을 두려워하지 않는",e:"💔"},
+  {id:"s5",s:"갈등과 다툼",p:"평화로운 소통을 이끄는",e:"⚡"},
+  {id:"s6",s:"정체와 반복",p:"끊임없이 성장하는",e:"🌫️"},
+  {id:"s7",s:"불공정함",p:"공정함을 추구하는",e:"⚖️"},
+  {id:"s8",s:"소외와 외로움",p:"모두를 연결하는",e:"🫧"},
+  {id:"s9",s:"지루함과 단조로움",p:"매 순간을 생동감 있게 만드는",e:"😴"},
+  {id:"s10",s:"무능함과 나태",p:"탁월함을 이끌어내는",e:"🕳️"},
+  {id:"s11",s:"비판과 평가",p:"가능성을 발견하는",e:"🗡️"},
+  {id:"s12",s:"혼돈과 불확실",p:"명확한 방향을 제시하는",e:"🌀"},
+];
+const METAPHORS=[
+  {id:"m1",v:"등대",e:"🗼",d:"어둠 속에서도 방향을 잃지 않게"},
+  {id:"m2",v:"울타리",e:"🌿",d:"안전하게 품어주는"},
+  {id:"m3",v:"샘물",e:"💧",d:"마르지 않는 생명력으로"},
+  {id:"m4",v:"나침반",e:"🧭",d:"스스로 길을 찾게 해주는"},
+  {id:"m5",v:"나무",e:"🌳",d:"든든한 그늘이 되어주는"},
+  {id:"m6",v:"다리",e:"🌉",d:"가능성으로 이어주는"},
+  {id:"m7",v:"항구",e:"⚓",d:"언제든 돌아올 수 있는"},
+  {id:"m8",v:"씨앗",e:"🌱",d:"작은 가능성을 심어주는"},
+  {id:"m9",v:"바람",e:"🍃",d:"자유롭게 나아가도록"},
+  {id:"m10",v:"거울",e:"🪞",d:"있는 그대로 비춰주는"},
+  {id:"m11",v:"별",e:"⭐",d:"멀리서도 빛나는"},
+  {id:"m12",v:"불씨",e:"🔥",d:"꺼지지 않는 열정으로"},
+  {id:"m13",v:"뿌리",e:"🌾",d:"흔들려도 쓰러지지 않는"},
+  {id:"m14",v:"지도",e:"🗺️",d:"넓은 세계를 보여주는"},
+  {id:"m15",v:"파도",e:"🌊",d:"끊임없이 밀어주는 힘"},
+  {id:"m16",v:"달빛",e:"🌙",d:"조용히 길을 비춰주는"},
+];
+
+// ── STATE ──
+let state={name:"",sel:[],shadow:null,metaphor:null,card:null,charImg:null};
+
+// ── HELPERS ──
+const $ = id => document.getElementById(id);
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function getDomType(){
+  const cnt={};
+  state.sel.forEach(id=>{const v=VALUES.find(x=>x.id===id);if(v)cnt[v.t]=(cnt[v.t]||0)+1;});
+  return Number(Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0])||3;
+}
+function getDomCenter(){
+  const cnt={head:0,heart:0,body:0};
+  state.sel.forEach(id=>{const v=VALUES.find(x=>x.id===id);if(v)cnt[v.c]++;});
+  return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+// ── WELCOME ──
+$('name-input').addEventListener('input',function(){
+  const v=this.value.trim();
+  const btn=$('start-btn');
+  if(v){btn.style.background='linear-gradient(90deg,#ffd700,#ff9500)';btn.style.color='#1a1a2e';btn.textContent=`🚀 시작하기, ${v} 선생님!`;}
+  else{btn.style.background='rgba(255,255,255,.12)';btn.style.color='rgba(255,255,255,.3)';btn.textContent='이름을 입력하세요';}
+});
+$('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('start-btn').click();});
+$('start-btn').addEventListener('click',()=>{
+  const v=$('name-input').value.trim();
+  if(!v)return;
+  state.name=v;
+  buildValues();
+  showScreen('s-values');
+});
+
+// ── VALUES ──
+function buildValues(){
+  $('v-name').textContent=state.name;
+  const body=$('values-body'); body.innerHTML='';
+  [1,2,3,4,5,6,7,8,9].forEach(t=>{
+    const tvs=VALUES.filter(v=>v.t===t);
+    const an=ANIMALS[t], cn=CENTER[tvs[0].c];
+    const grp=document.createElement('div'); grp.className='type-group';
+    grp.innerHTML=`<div class="type-header"><span class="type-icon">${an.e}</span><span class="type-name" style="color:${TC[t]}">${tvs[0].n}</span><span class="type-center" style="background:${TC[t]}18;color:${TC[t]}">${cn.l}</span></div><div class="values-grid" id="vg-${t}"></div>`;
+    body.appendChild(grp);
+    const grid=grp.querySelector(`#vg-${t}`);
+    tvs.forEach(vobj=>{
+      const btn=document.createElement('button');
+      btn.className='val-btn'; btn.dataset.id=vobj.id;
+      btn.style.border='2px solid #eee';
+      btn.innerHTML=`<div class="v-emoji">${vobj.e}</div><div class="v-label">${vobj.v}</div>`;
+      btn.addEventListener('click',()=>toggleValue(vobj.id,t));
+      grid.appendChild(btn);
+    });
+  });
+  updateValUI();
+}
+function toggleValue(id,t){
+  const idx=state.sel.indexOf(id);
+  if(idx>-1){state.sel.splice(idx,1);}
+  else if(state.sel.length<3){state.sel.push(id);}
+  updateValUI();
+}
+function updateValUI(){
+  VALUES.forEach(vobj=>{
+    const btn=document.querySelector(`.val-btn[data-id="${vobj.id}"]`);
+    if(!btn)return;
+    const isSel=state.sel.includes(vobj.id);
+    const disabled=state.sel.length>=3&&!isSel;
+    btn.disabled=disabled;
+    btn.style.border=isSel?`2px solid ${TC[vobj.t]}`:'2px solid #eee';
+    btn.style.background=isSel?`${TC[vobj.t]}15`:'white';
+    btn.style.opacity=disabled?.35:1;
+    btn.style.boxShadow=isSel?`0 0 14px ${TC[vobj.t]}44`:'0 1px 4px rgba(0,0,0,.06)';
+    btn.querySelector('.v-label').style.color=isSel?TC[vobj.t]:'#444';
+    btn.querySelector('.v-label').style.fontWeight=isSel?700:500;
+  });
+  // indicators
+  const ind=$('sel-indicators'); ind.innerHTML='';
+  [0,1,2].forEach(i=>{
+    const dot=document.createElement('div'); dot.className='sel-dot';
+    const v=state.sel[i]?VALUES.find(x=>x.id===state.sel[i]):null;
+    dot.style.background=v?'white':'rgba(255,255,255,.25)';
+    dot.style.color=v?'#764ba2':'white';
+    dot.textContent=v?v.e:i+1;
+    ind.appendChild(dot);
+  });
+  const nb=$('values-next');
+  if(state.sel.length===3){nb.disabled=false;nb.style.background='linear-gradient(90deg,#667eea,#764ba2)';nb.style.color='white';nb.textContent='다음 단계 → 그림자 찾기';}
+  else{nb.disabled=true;nb.style.background='#e5e7eb';nb.style.color='#9ca3af';nb.textContent=`${3-state.sel.length}개 더 선택해주세요`;}
+}
+$('values-next').addEventListener('click',()=>{buildShadows();showScreen('s-shadow');});
+
+// ── SHADOW ──
+function buildShadows(){
+  const grid=$('shadows-grid'); grid.innerHTML='';
+  SHADOWS.forEach(s=>{
+    const btn=document.createElement('button'); btn.className='shadow-btn'; btn.dataset.id=s.id;
+    btn.style.border='2px solid rgba(255,80,80,.2)';
+    btn.innerHTML=`<div class="s-emoji">${s.e}</div><div class="s-label" style="color:rgba(255,190,190,.8)">${s.s}</div>`;
+    btn.addEventListener('click',()=>selectShadow(s.id));
+    grid.appendChild(btn);
+  });
+}
+function selectShadow(id){
+  state.shadow=id;
+  document.querySelectorAll('.shadow-btn').forEach(b=>{
+    const isSel=b.dataset.id===id;
+    b.style.border=isSel?'2px solid #ff4444':'2px solid rgba(255,80,80,.2)';
+    b.style.background=isSel?'rgba(255,0,0,.2)':'rgba(255,255,255,.04)';
+    b.style.boxShadow=isSel?'0 0 24px rgba(255,50,50,.55)':'none';
+    b.querySelector('.s-label').style.color=isSel?'#ff6b6b':'rgba(255,190,190,.8)';
+  });
+  const sobj=SHADOWS.find(s=>s.id===id);
+  const hint=$('reframe-hint');
+  hint.style.display='block';
+  hint.innerHTML=`<span style="color:#ff8888">"${sobj.s}"</span> 이(가) AI 리프레이밍으로 <span style="color:#ffd700">"${sobj.p}"</span> 로 승화됩니다 ✨`;
+  const nb=$('shadow-next');
+  nb.disabled=false; nb.style.background='linear-gradient(90deg,#cc0000,#ff4444)'; nb.style.color='white';
+  nb.textContent='다음 단계 → 은유 선택';
+}
+$('shadow-next').addEventListener('click',()=>{buildMetaphors();showScreen('s-metaphor');});
+
+// ── METAPHOR ──
+function buildMetaphors(){
+  const grid=$('metaphors-grid'); grid.innerHTML='';
+  METAPHORS.forEach(m=>{
+    const btn=document.createElement('button'); btn.className='meta-btn'; btn.dataset.id=m.id;
+    btn.style.border='2px solid rgba(255,255,255,.1)';
+    btn.innerHTML=`<div class="m-emoji">${m.e}</div><div class="m-value" style="color:white">${m.v} 같은</div><div class="m-desc">${m.d}</div>`;
+    btn.addEventListener('click',()=>selectMeta(m.id));
+    grid.appendChild(btn);
+  });
+}
+function selectMeta(id){
+  state.metaphor=id;
+  document.querySelectorAll('.meta-btn').forEach(b=>{
+    const isSel=b.dataset.id===id;
+    b.style.border=isSel?'2px solid #ffd700':'2px solid rgba(255,255,255,.1)';
+    b.style.background=isSel?'rgba(255,215,0,.15)':'rgba(255,255,255,.04)';
+    b.style.boxShadow=isSel?'0 0 20px rgba(255,215,0,.4)':'none';
+    b.querySelector('.m-value').style.color=isSel?'#ffd700':'white';
+  });
+  const mobj=METAPHORS.find(m=>m.id===id);
+  const hint=$('meta-hint');
+  hint.style.display='block';
+  hint.innerHTML=`✨ 나는 <span style="color:#ffd700;font-weight:bold">"${mobj.v} 같은"</span> 교사 — ${mobj.d}`;
+  const nb=$('meta-next');
+  nb.disabled=false; nb.style.background='linear-gradient(90deg,#ffd700,#ff9500)'; nb.style.color='#1a1a2e';
+  nb.textContent=`⚡ ${state.name} 선생님의 카드 생성하기!`;
+}
+$('meta-next').addEventListener('click',()=>{showScreen('s-loading');generateCard();});
+
+// ── GENERATE ──
+async function generateCard(){
+  const selObjs=state.sel.map(id=>VALUES.find(v=>v.id===id));
+  const shadowObj=SHADOWS.find(s=>s.id===state.shadow);
+  const metaObj=METAPHORS.find(m=>m.id===state.metaphor);
+  const vals=selObjs.map(v=>v.v);
+  const dc=getDomCenter(), dt=getDomType();
+  const cLabel=CENTER[dc].l, tName=selObjs[0]?.n||'';
+  $('loading-sub').textContent=`AI가 ${state.name} 선생님만의 교육 철학을 분석 중...`;
+  $('loading-chips').innerHTML=selObjs.map(v=>`<div class="loading-chip">${v.e} ${v.v}</div>`).join('');
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:"당신은 한국 교사 페르소나 카드 전문가입니다. 반드시 순수 JSON만 응답하세요. 마크다운 없이 JSON 객체만 반환하세요.",
+        messages:[{role:"user",content:`선생님: ${state.name}\n핵심가치: ${vals.join(", ")}\n싫어하는것: ${shadowObj.s}\n긍정승화: ${shadowObj.p}\n선택한 은유: ${metaObj.v} 같은\n중심유형: ${cLabel}\n에니어유형: ${tName}\n\n아래 조건을 지켜 JSON으로만 응답:\n1. philosophy: 반드시 "${metaObj.v} 같은 교사" 표현으로 끝나야 합니다. 가치 단어에 "하고/하며" 직접 붙이지 말고 자연스러운 서술어를 사용하세요.\n2. title: 창의적 교사 칭호 4~8자\n3. skill1/2/3: 각 핵심가치에 맞는 스킬명(4자)과 효과설명\n\n{"title":"...","philosophy":"나는 ...${metaObj.v} 같은 교사다.","skill1":{"name":"...","desc":"..."},"skill2":{"name":"...","desc":"..."},"skill3":{"name":"...","desc":"..."}}`}]
+      })
+    });
+    const data=await res.json();
+    const txt=data.content?.map(i=>i.text||'').join('')||'';
+    const parsed=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    state.card={...parsed,selObjs,shadowObj,metaObj,domType:dt,domCenter:dc};
+    buildCard();
+    showScreen('s-card');
+  }catch(e){
+    $('err-msg').style.display='block';
+    $('err-msg').textContent='카드 생성에 실패했습니다. 다시 시도해주세요.';
+    showScreen('s-metaphor');
+  }
+}
+
+// ── BUILD CARD ──
+function buildCard(){
+  const c=state.card;
+  const an=ANIMALS[c.domType], cn=CENTER[c.domCenter];
+  const skills=[
+    {nm:c.skill1?.name,dc:c.skill1?.desc,e:c.selObjs[0]?.e,v:c.selObjs[0]?.v,cl:"#ffd700"},
+    {nm:c.skill2?.name,dc:c.skill2?.desc,e:c.selObjs[1]?.e,v:c.selObjs[1]?.v,cl:"#7cfc00"},
+    {nm:c.skill3?.name,dc:c.skill3?.desc,e:c.selObjs[2]?.e,v:c.selObjs[2]?.v,cl:"#ff8888"},
+  ];
+  $('card-header-name').textContent=`🎴 ${state.name} 선생님의 페르소나 카드`;
+  const inner=$('card-inner');
+  inner.style.background=`linear-gradient(160deg,#0d1117,#111827,#0a0f1c)`;
+  inner.innerHTML=`
+    <div class="card-head" style="background:linear-gradient(90deg,${TC[c.domType]}33,rgba(255,215,0,.12))">
+      <div class="card-head-row">
+        <div>
+          <div class="card-center-label" style="color:${cn.col}">${cn.e} ${cn.l}</div>
+          <div class="card-title">${c.title}</div>
+          <div class="card-name">${state.name} 선생님</div>
+        </div>
+        <div><div class="card-hp-label">MENTAL</div><div class="card-hp">1000</div></div>
+      </div>
+    </div>
+    <div class="card-art" id="card-art-area">
+      <div class="card-art-bg" style="background:linear-gradient(135deg,${TC[c.domType]}28,${TC[c.domType]}50)"></div>
+      <div class="card-art-vignette"></div>
+      ${state.charImg?`<img src="${state.charImg}" alt="캐릭터">`:`<div class="card-art-emoji">${an.e}</div>`}
+      <div class="card-art-type">에니어그램 ${c.domType}유형</div>
+      <div class="spark spark1">✦</div><div class="spark spark2">✦</div><div class="spark spark3">✦</div>
+    </div>
+    <div class="card-passive">
+      <div class="card-passive-label">PASSIVE SKILL · 교육 바탕</div>
+      <div class="card-passive-val">🌱 ${c.shadowObj?.p}</div>
+    </div>
+    <div class="card-skills">
+      ${skills.map(sk=>`
+        <div class="skill-row" style="background:${sk.cl}10;border-color:${sk.cl}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:1px">
+            <span class="skill-name" style="color:${sk.cl}">${sk.e} ${sk.nm}</span>
+            <span class="skill-val">(${sk.v})</span>
+          </div>
+          <div class="skill-desc">${sk.dc}</div>
+        </div>`).join('')}
+    </div>
+    <div class="card-ult">
+      <div class="card-ult-label">⚡ ULTIMATE · 나의 교육 철학</div>
+      <div class="card-ult-text">"${c.philosophy}"</div>
+    </div>
+    <div class="card-footer">
+      <span>ENNEAGRAM TEACHER CARD</span><span>✦ HOLOGRAPHIC ✦</span>
+    </div>`;
+
+  // upload btn style
+  const ub=$('upload-btn');
+  if(state.charImg){ub.style.background='rgba(100,255,180,.15)';ub.style.color='#7cfc00';ub.style.borderColor='rgba(100,255,180,.4)';ub.textContent='✅ 캐릭터 변경';}
+
+  // hologram + tilt
+  const wrap=$('card-wrap');
+  wrap.addEventListener('mousemove',onCardMouseMove);
+  wrap.addEventListener('mouseleave',onCardMouseLeave);
+}
+
+function onCardMouseMove(e){
+  const r=this.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  const tx=(y-.5)*18, ty=(x-.5)*-18;
+  this.style.transform=`perspective(700px) rotateX(${tx}deg) rotateY(${ty}deg)`;
+  const holo=$('holo-overlay');
+  holo.style.background=`radial-gradient(circle at ${x*100}% ${y*100}%, rgba(255,215,0,.18) 0%, rgba(255,100,200,.08) 35%, transparent 65%), linear-gradient(${x*360}deg, rgba(255,0,100,.06), rgba(0,200,255,.06), rgba(150,0,255,.06))`;
+}
+function onCardMouseLeave(){
+  this.style.transform='perspective(700px) rotateX(0deg) rotateY(0deg)';
+  $('holo-overlay').style.background='';
+}
+
+// ── CHAR UPLOAD ──
+$('char-file').addEventListener('change',function(){
+  const file=this.files?.[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    state.charImg=ev.target.result;
+    buildCard();
+  };
+  r.readAsDataURL(file);
+});
+
+// ── DOWNLOAD ──
+async function downloadCard(){
+  const c=state.card; if(!c)return;
+  const cv=$('dl-canvas');
+  const ctx=cv.getContext('2d');
+  const W=420,H=588,R=2;
+  cv.width=W*R; cv.height=H*R; ctx.scale(R,R);
+  const an=ANIMALS[c.domType], cn=CENTER[c.domCenter];
+
+  // bg
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#0d0d1a');g.addColorStop(.5,'#111827');g.addColorStop(1,'#0a1628');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#ffd700';ctx.lineWidth=5;ctx.strokeRect(8,8,W-16,H-16);
+  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,215,0,.4)';ctx.strokeRect(14,14,W-28,H-28);
+
+  // header
+  const hg=ctx.createLinearGradient(0,0,W,70);
+  hg.addColorStop(0,'rgba(255,215,0,.22)');hg.addColorStop(1,'rgba(255,150,0,.08)');
+  ctx.fillStyle=hg;ctx.fillRect(14,14,W-28,62);
+  ctx.fillStyle=cn.col;ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillText(cn.l,22,31);
+  ctx.fillStyle='#ffd700';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(c.title,W/2,52);
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='14px sans-serif';ctx.fillText(`${state.name} 선생님`,W/2,68);
+  ctx.fillStyle='#ff6b6b';ctx.textAlign='right';ctx.font='bold 12px sans-serif';ctx.fillText('HP 1000',W-22,31);
+
+  // character 16:9
+  const charH=Math.round(W*9/16), charY=80;
+  const cg=ctx.createLinearGradient(0,charY,W,charY+charH);
+  cg.addColorStop(0,`${TC[c.domType]}44`);cg.addColorStop(1,`${TC[c.domType]}77`);
+  ctx.fillStyle=cg;ctx.fillRect(14,charY,W-28,charH);
+  await new Promise(resolve=>{
+    if(state.charImg){
+      const img=new Image();
+      img.onload=()=>{ctx.save();ctx.shadowColor='rgba(255,215,0,.5)';ctx.shadowBlur=12;ctx.drawImage(img,14,charY,W-28,charH);ctx.restore();
+        const vig=ctx.createRadialGradient(W/2,charY+charH/2,charH*.2,W/2,charY+charH/2,charH*.8);
+        vig.addColorStop(0,'transparent');vig.addColorStop(1,'rgba(0,0,0,.4)');
+        ctx.fillStyle=vig;ctx.fillRect(14,charY,W-28,charH);resolve();};
+      img.src=state.charImg;
+    }else{ctx.font='80px serif';ctx.textAlign='center';ctx.fillText(an.e,W/2,charY+charH/2+28);resolve();}
+  });
+
+  const y0=charY+charH+6;
+  // passive
+  ctx.fillStyle='rgba(100,200,255,.1)';ctx.fillRect(20,y0,W-40,36);
+  ctx.fillStyle='#7ec8e3';ctx.font='bold 10px sans-serif';ctx.textAlign='left';ctx.fillText('PASSIVE · 교육 바탕',28,y0+13);
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='12px sans-serif';ctx.fillText(c.shadowObj?.p,28,y0+28);
+
+  // skills
+  const sks=[{nm:c.skill1?.name,dc:c.skill1?.desc,col:'#ffd700'},{nm:c.skill2?.name,dc:c.skill2?.desc,col:'#7cfc00'},{nm:c.skill3?.name,dc:c.skill3?.desc,col:'#ff8888'}];
+  sks.forEach((sk,i)=>{
+    const y=y0+42+i*46;
+    ctx.fillStyle=`${sk.col}18`;ctx.fillRect(20,y,W-40,40);
+    ctx.fillStyle=sk.col;ctx.font='bold 13px sans-serif';ctx.textAlign='left';ctx.fillText(sk.nm||'스킬',28,y+16);
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px sans-serif';
+    let ln='',ly=y+30;
+    for(const ch of (sk.dc||'')){const t=ln+ch;if(ctx.measureText(t).width>W-60){ctx.fillText(ln,28,ly);ln=ch;ly+=13;}else ln=t;}
+    ctx.fillText(ln,28,ly);
+  });
+
+  // philosophy
+  const pY=y0+42+3*46+4, pH=H-pY-18;
+  ctx.fillStyle='rgba(255,215,0,.13)';ctx.fillRect(20,pY,W-40,pH);
+  ctx.fillStyle='#ffd700';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('⚡ 궁극기 — 나의 교육 철학',W/2,pY+16);
+  ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='italic 11px sans-serif';
+  const philo=`"${c.philosophy||''}"`;let ln='',py=pY+32;
+  for(const ch of philo){const t=ln+ch;if(ctx.measureText(t).width>W-50){ctx.fillText(ln,W/2,py);ln=ch;py+=15;}else ln=t;}
+  ctx.fillText(ln,W/2,py);
+
+  // footer
+  ctx.fillStyle='rgba(255,255,255,.2)';ctx.font='9px sans-serif';ctx.textAlign='left';
+  ctx.fillText('ENNEAGRAM TEACHER CARD  ✦  HOLOGRAPHIC',25,H-8);
+
+  // hologram layers
+  const hl=ctx.createLinearGradient(0,0,W,H);
+  ['rgba(255,0,128,.13)','rgba(255,165,0,.10)','rgba(255,255,0,.09)','rgba(0,255,180,.10)','rgba(0,150,255,.12)','rgba(180,0,255,.13)']
+    .forEach((c2,i)=>hl.addColorStop(i/5,c2));
+  ctx.fillStyle=hl;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.globalAlpha=.07;
+  [.25,.5,.75].forEach(p=>{
+    const sg=ctx.createLinearGradient(W*p-60,0,W*p+60,H);
+    sg.addColorStop(0,'transparent');sg.addColorStop(.5,'white');sg.addColorStop(1,'transparent');
+    ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+  });
+  ctx.restore();
+  [[55,95],[320,140],[80,300],[370,380],[150,500],[290,55],[200,450]].forEach(([sx,sy],i)=>{
+    const r2=i%2===0?4:3;
+    const sg2=ctx.createRadialGradient(sx,sy,0,sx,sy,r2*3);
+    sg2.addColorStop(0,'rgba(255,255,255,.9)');sg2.addColorStop(1,'transparent');
+    ctx.fillStyle=sg2;ctx.beginPath();ctx.arc(sx,sy,r2*3,0,Math.PI*2);ctx.fill();
+  });
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  ['rgba(255,100,200,.5)','rgba(100,255,200,.5)','rgba(100,150,255,.5)','rgba(255,200,100,.5)']
+    .forEach((c2,i)=>bg.addColorStop(i/3,c2));
+  ctx.strokeStyle=bg;ctx.lineWidth=4;ctx.strokeRect(8,8,W-16,H-16);
+
+  $('modal-img').src=cv.toDataURL('image/png');
+  $('dl-modal').classList.add('open');
+}
+
+// ── RESET ──
+function resetApp(){
+  state={name:"",sel:[],shadow:null,metaphor:null,card:null,charImg:null};
+  $('name-input').value='';
+  $('start-btn').style.background='rgba(255,255,255,.12)';
+  $('start-btn').style.color='rgba(255,255,255,.3)';
+  $('start-btn').textContent='이름을 입력하세요';
+  $('reframe-hint').style.display='none';
+  $('meta-hint').style.display='none';
+  $('err-msg').style.display='none';
+  showScreen('s-welcome');
+}
+</script>
+</body>
+</html>
